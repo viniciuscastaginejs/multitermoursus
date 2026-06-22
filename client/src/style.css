@@ -3,14 +3,14 @@
 @theme {
   --color-correct: #3aa394;
   --color-present: #d3ad69;
-  --color-wrong: #222;
-  --color-wrong-light: #444;
+  --color-wrong: #1b2436;
+  --color-wrong-light: #2c3a55;
 
-  --color-dark: #111;
+  --color-dark: #0b1428;
   --color-danger: #e5484d;
 
   --animate-shake: shake 0.5s ease-in-out;
-  
+
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
@@ -24,9 +24,6 @@
 
 body {
   background-color: var(--color-dark);
-  background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, var(--color-dark) 1px);
-  background-size: 20px 20px;
-  background-position: center center;
   color: white;
 }
 
@@ -40,4 +37,49 @@ body {
 ::-webkit-scrollbar-thumb {
   border-radius: 4px;
   background-color: var(--color-wrong);
+}
+
+/* ---------- Aurora de fundo ---------- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% -10%, #0c1c3a 0%, var(--color-dark) 60%);
+}
+.aurora__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+.aurora__blob--1 {
+  width: 52vmax; height: 52vmax; top: -12%; left: -12%;
+  background: radial-gradient(circle, #1d4ed8 0%, transparent 70%);
+  opacity: .55; animation: drift1 19s ease-in-out infinite alternate;
+}
+.aurora__blob--2 {
+  width: 46vmax; height: 46vmax; bottom: -16%; right: -12%;
+  background: radial-gradient(circle, #0891b2 0%, transparent 70%);
+  opacity: .5; animation: drift2 23s ease-in-out infinite alternate;
+}
+.aurora__blob--3 {
+  width: 34vmax; height: 34vmax; top: 28%; left: 42%;
+  background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+  opacity: .3; animation: drift3 27s ease-in-out infinite alternate;
+}
+.aurora__grid {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(120, 170, 255, 0.10) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+}
+
+@keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(8%, 6%) scale(1.1); } }
+@keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-7%, -5%) scale(1.08); } }
+@keyframes drift3 { from { transform: translate(0,0) scale(1); } to { transform: translate(-5%, 7%) scale(1.12); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora__blob { animation: none !important; }
 }

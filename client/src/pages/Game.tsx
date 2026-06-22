@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { getPlayerId, socket } from "../socket"
 import { useNavigate, useParams } from "react-router"
 import Board from "../components/Board"
@@ -6,12 +6,11 @@ import Modal from "../components/Modal"
 import { useJoinGame } from "../hooks/useJoinGame"
 import { Input } from "../components/generic/Input"
 import { useGameState } from "../hooks/useGameState"
+import { useGuessInput } from "../hooks/useGuessInput"
 import Button from "../components/generic/Button"
+import { sounds } from "../lib/sound"
 
-export default function Game() {  
-  const [currentGuess, setCurrentGuess] = useState("")
-  const [cursorIndex, setCursorIndex] = useState(0)
-
+export default function Game() {
   const [errorShake, setErrorShake] = useState(false)
   const [guessError, setGuessError] = useState("")
 
@@ -29,26 +28,37 @@ export default function Game() {
     socket.emit("vote_rematch")
   }
 
+  const submitGuessRef = useRef((_guess: string) => {})
+
+  const {currentGuess, cursorIndex, setCursorIndex, resetInput} = useGuessInput({
+    enabled: gameStatus === "playing" && !me?.win,
+    onSubmit: useCallback((guess: string) => submitGuessRef.current(guess), []),
+  })
+
   const submitGuess = useCallback((guess: string) => {
     socket.emit("submit_guess", guess, (response) => {
       switch (response.status) {
         case "incorrect_length":
           setGuessError("A palavra deve ter 5 letras")
           setErrorShake(true)
+          sounds.error()
           setTimeout(() => setErrorShake(false), 500)
           return
         case "not_on_wordlist":
           setGuessError("A palavra não pode ser aceita")
           setErrorShake(true)
+          sounds.error()
           setTimeout(() => setErrorShake(false), 500)
           return
-        
-        case "ok":
+
+        case "ok": {
           setMyGuesses(response.guesses)
           setGuessError("")
-          setCurrentGuess("")
-          setCursorIndex(0)
+          resetInput()
+          const won = response.guesses.at(-1)?.every(letter => letter.result === "correct")
+          won ? sounds.win() : sounds.submit()
           return
+        }
 
         default:
           console.error(response)
@@ -56,56 +66,9 @@ export default function Game() {
           return
       }
     })
-  }, [navigate, setMyGuesses])
+  }, [navigate, setMyGuesses, resetInput])
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (gameStatus !== "playing" || me?.win) {
-      return
-    }
-
-    switch (e.key) {
-      case "ArrowLeft":
-        return setCursorIndex((prev) => Math.max(0, prev - 1))
-
-      case "ArrowRight":
-        return setCursorIndex((prev) => Math.min(4, prev + 1))
-
-      case "Backspace":
-        return setCurrentGuess((prev) => {
-          const arr = prev.padEnd(5, " ").split("")
-          let idx = cursorIndex
-
-          if (arr[idx] === " " && idx > 0) {
-            idx--
-            setCursorIndex(idx)
-          }
-
-          arr[idx] = " "
-          return arr.join("").trimEnd()
-        })
-      
-      case "Enter":
-        return submitGuess(currentGuess)
-
-      default:
-        if (/^[a-zA-Z]$/.test(e.key)) {
-          setCurrentGuess((prev) => {
-            const arr = prev.padEnd(5, " ").split("")
-            arr[cursorIndex] = e.key.toUpperCase()
-            return arr.join("").trimEnd()
-          })
-        setCursorIndex((prev) => Math.min(4, prev + 1))  
-        }
-    }
-  }, [currentGuess, cursorIndex, gameStatus, me, submitGuess])
-
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [handleKeyDown])
+  submitGuessRef.current = submitGuess
 
   useEffect(() => {
     window.addEventListener("beforeunload", (e) => e.preventDefault())

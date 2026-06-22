@@ -48,13 +48,18 @@ export default function App() {
     <div className="w-screen h-screen flex flex-col justify-center items-center gap-y-16">
       
       <div className="flex flex-col justify-center items-center -mt-24">
+        <img
+          src="https://res.cloudinary.com/dzoeidwur/image/upload/v1782147266/Logo_oficial-removebg-preview_1_l3jgen.png"
+          alt="UrsusMan"
+          className="h-20 w-auto mb-3 drop-shadow-[0_0_20px_rgba(59,130,246,0.45)]"
+        />
         <div className="flex">
           <Row size="title" cursorIndex={-1} guess={[
-            {letter: "M", result: "present"},
+            {letter: "U", result: "present"},
+            {letter: "R", result: "wrong"},
+            {letter: "S", result: "correct"},
             {letter: "U", result: "wrong"},
-            {letter: "L", result: "wrong"},
-            {letter: "T", result: "present"},
-            {letter: "I", result: "wrong"},
+            {letter: "S", result: "present"},
           ]}/>
         </div>
         <div className="flex">
@@ -83,6 +88,7 @@ export default function App() {
           <Button variant="primary" size="md" fullWidth onClick={() => setShowCreateModal(true)} disabled={!username.trim()}>Criar Jogo</Button>
           <Button variant="primary" size="md" fullWidth onClick={redirectToRandomGame} disabled={!username.trim()}>Buscar Jogo</Button>
         </div>
+        <Button variant="secondary" size="md" fullWidth onClick={() => navigate("/offline")}>Jogar Offline</Button>
           {joinError && (
             <p className="absolute top-full left-1/2 -translate-x-1/2 mt-1 text-xs text-danger">{joinError}</p>
           )}
